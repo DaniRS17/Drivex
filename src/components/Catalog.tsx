@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
-import Image from "next/image";
+import { VehicleImage } from "./VehicleImage";
+import { Locations, places, departments, districts } from "./Locations";
 import {
   MapPin,
   CarFront,
@@ -11,7 +12,7 @@ import {
   ArrowUpDown,
 } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
-import { fleet, places, categories, type Car } from "@/data/catalog";
+import { fleet, groups, categories, type Car } from "@/data/catalog";
 import { today, addDays, duration, money, orderFleet } from "@/lib/quote";
 import { Dates, type Range } from "./Calendar";
 import { Reservation } from "./Reservation";
@@ -26,7 +27,26 @@ export function Catalog() {
     null,
   );
   const reduce = useReducedMotion();
-  const list = orderFleet(fleet, category, order);
+  const [expanded, expand] = useState(false);
+  const [term, search] = useState("");
+  const [limit, show] = useState(12);
+  function browse(type: string) {
+    setCategory(type);
+    expand(true);
+    show(12);
+    search("");
+    requestAnimationFrame(() =>
+      document.getElementById("flota")?.scrollIntoView(),
+    );
+  }
+  const normalize = (s: string) =>
+    s
+      .normalize("NFD")
+      .replace(/[^a-zA-Z0-9]/g, "")
+      .toLowerCase();
+  const list = orderFleet(fleet, category, order).filter((c) =>
+    normalize(c.name).includes(normalize(term)),
+  );
   const days = duration(range.start, range.end, today());
   useEffect(() => {
     const t = today();
@@ -38,18 +58,16 @@ export function Catalog() {
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            document.getElementById("flota")?.scrollIntoView();
+            browse(category);
           }}
         >
           <label>
             <span>
               <MapPin />
-              Lugar de entrega
+              Zona de entrega
             </span>
             <select value={place} onChange={(e) => setPlace(e.target.value)}>
-              {places.map((p) => (
-                <option key={p}>{p}</option>
-              ))}
+              <Locations />
             </select>
           </label>
           <Dates range={range} onChange={setRange} />
@@ -76,95 +94,224 @@ export function Catalog() {
       <section className="wrap" id="flota">
         <div className="eyebrow">Colección DriveX</div>
         <div className="flex flex-wrap items-center justify-between gap-5">
-          <h2>Nuestra flota</h2>
-          <label className="sort">
-            <ArrowUpDown size={17} />
-            <select
-              aria-label="Ordenar vehículos"
-              value={order}
-              onChange={(e) => setOrder(e.target.value)}
-            >
-              {[
-                "Recomendados",
-                "Menor precio",
-                "Mayor precio",
-                "Más asientos",
-              ].map((o) => (
-                <option key={o}>{o}</option>
-              ))}
-            </select>
-          </label>
+          <h2>
+            {expanded
+              ? category === "Todos"
+                ? "Toda la flota"
+                : category
+              : "¿Qué vehículo necesitas?"}
+          </h2>
+          <button
+            className="browse"
+            onClick={() => (expanded ? expand(false) : browse("Todos"))}
+          >
+            {expanded ? "Volver a categorías" : "Ver toda la flota"}{" "}
+            <ArrowUpRight size={18} />
+          </button>
         </div>
-        <div className="filters mt-7 flex flex-wrap gap-2">
-          {categories.map((c) => (
-            <button
-              key={c}
-              aria-pressed={category === c}
-              onClick={() => setCategory(c)}
-            >
-              {c}
-            </button>
-          ))}
-        </div>
-        <p className="summary" aria-live="polite">
-          {list.length} {list.length === 1 ? "modelo" : "modelos"} · {place} ·{" "}
-          {days} {days === 1 ? "día" : "días"} de alquiler
-        </p>
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {list.map((car) => (
-            <motion.article
-              key={car.id}
-              layout={!reduce}
-              initial={reduce ? false : { opacity: 0, y: 12 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.35 }}
-            >
-              <button
-                className="picture block w-full"
-                aria-label={"Ver " + car.name}
-                onClick={() => setChoice({ car, detail: true })}
-              >
-                <Image
-                  src={"/autos/" + car.id + ".jpg"}
-                  alt={car.name}
-                  fill
-                  unoptimized
-                />
-                <span>{car.category}</span>
-              </button>
-              <div className="details">
-                <h3>{car.name}</h3>
-                <p className="flex items-center gap-2">
-                  <Users size={16} />
-                  {car.seats} asientos <Settings2 className="ml-3" size={16} />
-                  {car.transmission}
-                </p>
-                <div className="price flex items-center justify-between gap-1">
-                  <div>
-                    <strong>{money(car.rate)}</strong> / día
+        {!expanded ? (
+          <div className="groups">
+            {groups.map(([name, caption, photo]) => {
+              const models = fleet.filter((c) => c.category === name);
+              const rate = Math.min(
+                ...models.filter((c) => c.rate).map((c) => c.rate),
+              );
+              return (
+                <button
+                  key={name}
+                  className="group-tile"
+                  onClick={() => browse(name)}
+                >
+                  <div className="group-img">
+                    <VehicleImage photo={photo} />
                   </div>
-                  {days > 0 && <small>Total {money(car.rate * days)}</small>}
-                </div>
-                <div className="actions">
-                  <button onClick={() => setChoice({ car, detail: true })}>
-                    Ver detalle
-                  </button>
+                  <div className="group-body">
+                    <h3>{name}</h3>
+                    <p>{caption}</p>
+                    <div className="group-end">
+                      <div>
+                        <small>Desde</small>
+                        <strong>{money(rate)}</strong> / día
+                      </div>
+                      <ArrowUpRight />
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        ) : (
+          <>
+            <div className="catalog-tools">
+              <label className="finder">
+                <Search size={17} />
+                <input
+                  aria-label="Buscar marca o modelo"
+                  type="search"
+                  value={term}
+                  placeholder="Marca o modelo"
+                  onChange={(e) => {
+                    search(e.target.value);
+                    show(12);
+                  }}
+                />
+              </label>
+              <label className="sort">
+                <ArrowUpDown size={17} />
+                <select
+                  aria-label="Ordenar vehículos"
+                  value={order}
+                  onChange={(e) => setOrder(e.target.value)}
+                >
+                  {[
+                    "Recomendados",
+                    "Menor precio",
+                    "Mayor precio",
+                    "Más asientos",
+                  ].map((o) => (
+                    <option key={o}>{o}</option>
+                  ))}
+                </select>
+              </label>
+            </div>
+            <div className="filters mt-7 flex flex-wrap gap-2">
+              {categories.map((c) => (
+                <button
+                  key={c}
+                  aria-pressed={category === c}
+                  onClick={() => browse(c)}
+                >
+                  {c}
+                </button>
+              ))}
+            </div>
+            <p className="summary" aria-live="polite">
+              {list.length} {list.length === 1 ? "modelo" : "modelos"} · {place}{" "}
+              · {days} {days === 1 ? "día" : "días"} de alquiler
+            </p>
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {list.slice(0, limit).map((car) => (
+                <motion.article
+                  key={car.id}
+                  layout={!reduce}
+                  initial={reduce ? false : { opacity: 0, y: 12 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.35 }}
+                >
                   <button
-                    className="gold"
-                    onClick={() => setChoice({ car, detail: false })}
+                    className="picture block w-full"
+                    aria-label={"Ver " + car.name}
+                    onClick={() => setChoice({ car, detail: true })}
                   >
-                    Reservar <ArrowUpRight size={16} />
+                    <VehicleImage car={car} />
+                    <span>{car.category}</span>
                   </button>
-                </div>
-              </div>
-            </motion.article>
+                  <div className="details">
+                    <h3>{car.name}</h3>
+                    <p className="flex items-center gap-2">
+                      <Users size={16} />
+                      {car.seats} asientos{" "}
+                      <Settings2 className="ml-3" size={16} />
+                      {car.transmission}
+                    </p>
+                    <div className="price flex items-center justify-between gap-1">
+                      <div>
+                        {car.rate ? (
+                          <>
+                            <strong>{money(car.rate)}</strong> / día
+                          </>
+                        ) : (
+                          <strong>Consultar</strong>
+                        )}
+                      </div>
+                      {days > 0 && car.rate > 0 && (
+                        <small>Total {money(car.rate * days)}</small>
+                      )}
+                    </div>
+                    <small className="basis">
+                      {car.rate
+                        ? car.estimate
+                          ? "Estimación por modelo similar"
+                          : "Referencia de mercado"
+                        : "Tarifa a solicitud"}
+                    </small>
+                    <div className="actions">
+                      <button onClick={() => setChoice({ car, detail: true })}>
+                        Ver detalle
+                      </button>
+                      <button
+                        className="gold"
+                        onClick={() => setChoice({ car, detail: false })}
+                      >
+                        Reservar <ArrowUpRight size={16} />
+                      </button>
+                    </div>
+                  </div>
+                </motion.article>
+              ))}
+            </div>
+            {!list.length && (
+              <p>
+                No encontramos resultados en esta categoría.{" "}
+                <button className="browse" onClick={() => browse("Todos")}>
+                  Ver todos los modelos
+                </button>
+              </p>
+            )}
+            {limit < list.length && (
+              <button
+                className="outline-btn more"
+                onClick={() => show(limit + 12)}
+              >
+                Ver más vehículos · {limit} de {list.length}
+              </button>
+            )}
+          </>
+        )}
+        <p className="summary">
+          Tarifas diarias referenciales en soles. Algunas son promocionales o
+          estimadas por segmento. Consulta la fuente en cada ficha. La
+          cobertura, el precio y la disponibilidad se confirman para cada zona.
+        </p>
+        <div className="zones">
+          <div>
+            <h3>¿Dónde necesitas el auto?</h3>
+            <p>
+              Elige una zona para solicitar el servicio. El traslado se cotiza
+              aparte.
+            </p>
+          </div>
+          {["Departamentos del Perú", "Lima Metropolitana"].map((title, i) => (
+            <label key={title}>
+              {title}
+              <select
+                value={
+                  (i ? districts.includes(place) : !districts.includes(place))
+                    ? place
+                    : ""
+                }
+                onChange={(e) => setPlace(e.target.value)}
+              >
+                <option value="" disabled>
+                  {i ? "Selecciona un distrito" : "Selecciona una región"}
+                </option>
+                {(i
+                  ? districts
+                  : [
+                      ...departments.map((x) =>
+                        x === "Lima" ? "Lima (provincias)" : x,
+                      ),
+                      "Callao",
+                      "Aeropuerto Jorge Chávez",
+                    ]
+                ).map((x) => (
+                  <option key={x}>{x}</option>
+                ))}
+              </select>
+            </label>
           ))}
         </div>
-        <p className="summary">
-          Modelos, características y tarifas de ejemplo. Disponibilidad sujeta a
-          confirmación.
-        </p>
       </section>
       {choice && (
         <Reservation

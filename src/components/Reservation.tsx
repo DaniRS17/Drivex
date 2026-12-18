@@ -1,6 +1,7 @@
 "use client";
 import { useRef, useEffect, useState } from "react";
-import Image from "next/image";
+import { VehicleImage } from "./VehicleImage";
+import { Locations } from "./Locations";
 import {
   X,
   ArrowLeft,
@@ -15,7 +16,7 @@ import {
   Copy,
   Check,
 } from "lucide-react";
-import { type Car, pickupPoints, deliveryOption } from "@/data/catalog";
+import { type Car } from "@/data/catalog";
 import {
   duration,
   formatDate,
@@ -47,22 +48,20 @@ export function Reservation({
   const dlg = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const [step, next] = useState(detail ? 0 : 1);
-  const [pickup, remember] = useState(
-    place === deliveryOption ? pickupPoints[0] : place,
-  );
+  const [delivery, setDelivery] = useState(false);
   const [address, edit] = useState("");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [copied, copy] = useState(false);
   const [fallback, manual] = useState(false);
-  const delivery = place === deliveryOption;
+
   const days = duration(range.start, range.end, today());
-  const total = money(car.rate * days);
+  const total = car.rate ? money(car.rate * days) : "Por cotizar";
   const dateLabel = formatDate(range.start) + " — " + formatDate(range.end);
   const length = days + (days === 1 ? " día" : " días");
   const location = delivery
-    ? "Delivery: " + (address.trim() || "Por indicar")
+    ? "Delivery: " + place + " · " + (address.trim() || "Por indicar")
     : "Recojo: " + place;
   const msg = [
     "Hola, DriveX. Quisiera solicitar una reserva.",
@@ -70,7 +69,7 @@ export function Reservation({
     dateLabel,
     length,
     location,
-    money(car.rate) + " por día",
+    car.rate ? money(car.rate) + " por día" : "Tarifa por consultar",
     "Total estimado: " + total + (delivery ? " + delivery por confirmar" : ""),
     name.trim(),
     email.trim(),
@@ -89,12 +88,7 @@ export function Reservation({
   }, [step]);
   const photo = (
     <div className="reserve-photo">
-      <Image
-        fill
-        unoptimized
-        src={"/autos/" + car.id + ".jpg"}
-        alt={car.name}
-      />
+      <VehicleImage car={car} />
     </div>
   );
   return (
@@ -103,7 +97,9 @@ export function Reservation({
       className="reservation"
       aria-labelledby="reserve-title"
       ref={dlg}
-      onClose={(event) => { if (event.target === event.currentTarget) close(); }}
+      onClose={(event) => {
+        if (event.target === event.currentTarget) close();
+      }}
     >
       <div className="res-top">
         {step > (detail ? 0 : 1) ? (
@@ -198,22 +194,35 @@ export function Reservation({
                   <button
                     type="button"
                     aria-pressed={!delivery}
-                    onClick={() => setPlace(pickup)}
+                    onClick={() => setDelivery(false)}
                   >
                     <MapPin />
-                    Recojo en sede
+                    Recojo coordinado
                   </button>
                   <button
                     type="button"
                     aria-pressed={delivery}
-                    onClick={() => setPlace(deliveryOption)}
+                    onClick={() => setDelivery(true)}
                   >
                     <Truck />
                     Delivery
                   </button>
                 </div>
               </fieldset>
-              {delivery ? (
+              <label>
+                {delivery ? "Zona de entrega" : "Punto de recojo"}
+                <select
+                  value={place}
+                  onChange={(e) => setPlace(e.target.value)}
+                >
+                  <Locations />
+                </select>
+              </label>
+              <small>
+                La agencia confirmará la cobertura y el punto de encuentro en{" "}
+                {place}.
+              </small>
+              {delivery && (
                 <label>
                   Dirección de entrega y distrito
                   <input
@@ -226,21 +235,6 @@ export function Reservation({
                     pattern=".*\S.{4,}\S.*"
                     title="Indica la calle, número y distrito"
                   />
-                </label>
-              ) : (
-                <label>
-                  Punto de recojo
-                  <select
-                    value={pickup}
-                    onChange={(e) => {
-                      remember(e.target.value);
-                      setPlace(e.target.value);
-                    }}
-                  >
-                    {pickupPoints.map((p) => (
-                      <option key={p}>{p}</option>
-                    ))}
-                  </select>
                 </label>
               )}
               <button className="gold" disabled={!days}>
@@ -372,6 +366,16 @@ export function Reservation({
           <h3>Resumen de la reserva</h3>
           {step > 0 && photo}
           <strong>{car.name}</strong>
+          {car.source && (
+            <a
+              className="source"
+              href={car.source}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {car.reference} ↗
+            </a>
+          )}
           <dl>
             <dt>Recojo</dt>
             <dd>{formatDate(range.start)}</dd>
@@ -380,9 +384,12 @@ export function Reservation({
             <dt>Duración</dt>
             <dd>{length}</dd>
             <dt>{delivery ? "Delivery" : "Punto de recojo"}</dt>
-            <dd>{delivery ? address.trim() || "Por indicar" : place}</dd>
+            <dd>
+              {place}
+              {delivery && address.trim() ? " · " + address.trim() : ""}
+            </dd>
             <dt>Precio por día</dt>
-            <dd>{money(car.rate)}</dd>
+            <dd>{car.rate ? money(car.rate) : "Por cotizar"}</dd>
             {delivery && (
               <>
                 <dt>Envío</dt>
@@ -394,7 +401,7 @@ export function Reservation({
             Total estimado <b>{total}</b>
           </div>
           <small>
-            {delivery ? "El delivery se cotiza aparte. " : ""}Tarifa de ejemplo
+            {delivery ? "El delivery se cotiza aparte. " : ""}Tarifa referencial
             sujeta a disponibilidad.
           </small>
           {step > 1 && (

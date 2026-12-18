@@ -75,7 +75,6 @@ GSAP y ScrollTrigger animan la entrada de titulares, la profundidad de la portad
 
 Imágenes de Unsplash. [Licencia](https://unsplash.com/license). Referencias originales por archivo.
 
-- [1.jpg](https://images.unsplash.com/photo-1549317661-bd32c8ce0db2)
 - [2.jpg](https://images.unsplash.com/photo-1533473359331-0135ef1b58bf)
 - [8.jpg](https://images.unsplash.com/photo-1503376780353-7e6692767b70)
 - [9.jpg](https://images.unsplash.com/photo-1552519507-da3b142c6e3d)
@@ -84,7 +83,7 @@ Imágenes de Unsplash. [Licencia](https://unsplash.com/license). Referencias ori
 
 ## Actualización de reservas
 
-- El catálogo incluye doce modelos ilustrativos. El orden recomendado sigue la lista en `src/data/catalog.ts`. También se puede ordenar por tarifa y capacidad.
+- El catálogo incluye 114 modelos referenciales. El orden recomendado sigue la lista en `src/data/catalog.ts`. También se puede ordenar por tarifa y capacidad.
 - `src/components/Calendar.tsx` permite seleccionar el intervalo. Al cambiar el día de recojo elige también la devolución. La fecha mínima es la de Lima.
 - `src/components/Reservation.tsx` muestra la ficha y los tres pasos de la solicitud. Se puede volver y modificar la información. El delivery se cotiza aparte. El resumen solo incluye la tarifa del vehículo.
 - Los datos personales del formulario se mantienen en memoria. El usuario debe copiar la solicitud y pegarla en el chat de la agencia. No se envían automáticamente. El portapapeles conserva la copia hasta que se reemplace. No hay bloqueo de stock ni registro de reservas en servidor.
@@ -92,8 +91,15 @@ Imágenes de Unsplash. [Licencia](https://unsplash.com/license). Referencias ori
 ### Fotos de demostración adicionales
 
 - [3.jpg](https://images.unsplash.com/photo-1519641471654-76ce0107ad1b)
-- [4.jpg](https://images.unsplash.com/photo-1541899481282-d53bffe3c35d)
 - [7.jpg](https://images.unsplash.com/photo-1494976388531-d1058494cdd8)
 - [10.jpg](https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6)
 - [13.jpg](https://images.unsplash.com/photo-1502877338535-766e1452684a)
 - [15.jpg](https://images.unsplash.com/photo-1511919884226-fd3cad34687c)
+
+## Flota y cobertura · 18 de diciembre de 2026
+
+Las tarifas en PEN son referencias estáticas para cotización, no contratos con las agencias citadas. En src/data/catalog.ts cada fila contiene marca, modelo, segmento, clave de tarifa y foto. Una tarifa de modelo lleva el enlace a la agencia, y puede corresponder a otra versión, promoción o plaza. Si no tiene precio específico, se identifica el vehículo usado para estimar la tarifa. Los deportivos sin comparable se cotizan por contacto. No incluye traslados entre ciudades. Confirma cobertura, kilometraje, seguro, versión, plazas y tarifas antes de aceptar solicitudes.
+
+La hoja de miniaturas flota.webp está indexada por src/data/photos.json. Los créditos están en FOTOS.md. Las imágenes de categoría se identifican en pantalla cuando falta la foto de una versión. Sustituye las imágenes de referencia por fotos propias de las unidades y revisa las autorizaciones de uso antes de la explotación comercial.
+
+Los dos selectores de zona de Locations.tsx y Catalog.tsx comparten un único valor con Reservation.tsx. Lima (provincias) se distingue de los 43 distritos de la capital. Callao y el aeropuerto tienen entradas propias. Estas opciones solicitan coordinación y no implican sedes en los destinos.

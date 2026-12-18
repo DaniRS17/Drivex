@@ -11,7 +11,12 @@ export function duration(start: string, end: string, min: string) {
   const days = (Date.parse(end) - Date.parse(start)) / day;
   return start >= min && Number.isInteger(days) && days > 0 ? days : 0;
 }
-export const money = (amount: number) => "S/ " + amount.toLocaleString("es-PE");
+export const money = (amount: number) =>
+  "S/ " +
+  amount.toLocaleString("es-PE", {
+    maximumFractionDigits: 2,
+    minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
+  });
 export const formatDate = (date: string) => date.split("-").reverse().join("/");
 export const number = (process.env.NEXT_PUBLIC_WHATSAPP || "").trim();
 export function whatsapp(text: string) {
@@ -29,7 +34,8 @@ export function orderFleet<
   const filtered = cars.filter(
     (c) => category === "Todos" || category === c.category,
   );
-  if (order === "Menor precio") return filtered.sort((a, b) => a.rate - b.rate);
+  if (order === "Menor precio")
+    return filtered.sort((a, b) => (a.rate || Infinity) - (b.rate || Infinity));
   if (order === "Mayor precio") return filtered.sort((a, b) => b.rate - a.rate);
   if (order === "Más asientos")
     return filtered.sort((a, b) => b.seats - a.seats);

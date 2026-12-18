@@ -47,3 +47,23 @@ test("Filtro y orden combinados", () => {
     [7, 5, 2],
   );
 });
+import { fleet as catalog, groups } from "../src/data/catalog.ts";
+test("Flota y cobertura de tarifas", () => {
+  assert.equal(catalog.length, 114);
+  assert.equal(new Set(catalog.map((c) => c.name)).size, 114);
+  assert.equal(
+    catalog.some((c) => ["Volkswagen Polo", "Fiat 500"].includes(c.name)),
+    false,
+  );
+  assert.ok(
+    catalog.every((c) => c.rate === 0 || c.source.startsWith("https://")),
+  );
+  assert.equal(groups.length, 4);
+  assert.ok(
+    groups.every(([type]) =>
+      catalog.some((c) => c.category === type && c.rate > 0),
+    ),
+  );
+  for (const order of ["Menor precio", "Mayor precio"])
+    assert.equal(orderFleet(catalog, "Todos", order).at(-1).rate, 0);
+});
