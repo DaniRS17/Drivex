@@ -3,7 +3,7 @@ import { useState, useRef, useEffect } from "react";
 import Script from "next/script";
 import { CreditCard, LoaderCircle, LockKeyhole, Wifi } from "lucide-react";
 import { money } from "@/lib/quote";
-import { cardBrand } from "@/lib/payment";
+import { cardBrand, demoCards, groupDemo, demoPrefix } from "@/lib/payment";
 import "./payment.css";
 
 type Config = { mode: "test" | "demo" | "live" | "off"; key?: string };
@@ -28,11 +28,15 @@ type SDK = new (
     create: (type: string, id: string, settings: object) => Promise<Controller>;
   };
 };
-const samples = [
-  "4009 1753 3280 6176",
-  "5031 7557 3453 0604",
-  "3711 803032 57522",
-];
+function Reveal({ value }: { value: string }) {
+  return (
+    <>
+      {[...value].map((letter, i) => (
+        <i key={i + letter}>{letter}</i>
+      ))}
+    </>
+  );
+}
 
 export function Payment({
   booking,
@@ -46,8 +50,26 @@ export function Payment({
   const [config, configure] = useState<Config>();
   const [ready, loaded] = useState(false);
   const [brand, setBrand] = useState("");
-  const [sample, pick] = useState(samples[0]);
-  const [holder, setHolder] = useState("APRO");
+  const [sample, pick] = useState("");
+  const [expiry, expires] = useState("");
+  const [security, code] = useState("");
+  const [back, flip] = useState(false);
+  const [holder, setHolder] = useState("");
+  const [hint, guide] = useState("");
+  const cvv = sample.startsWith("37") ? "1234" : "123";
+  function update(
+    raw: string,
+    allowed: string[],
+    apply: (value: string) => void,
+  ) {
+    const next = demoPrefix(raw, allowed);
+    if (next === null) {
+      guide("Usa únicamente los datos de prueba indicados.");
+      return;
+    }
+    guide("");
+    apply(next);
+  }
   const [phase, change] = useState("idle");
   const [receipt, save] = useState("");
   const [error, warn] = useState("");
@@ -60,7 +82,13 @@ export function Payment({
   const real = config?.mode === "live";
   const amount = money(order.amount);
   const processing = phase === "busy";
-  const done = phase === "approved" || phase === "pending";
+  const done =
+    phase === "preview" || phase === "approved" || phase === "pending";
+  useEffect(() => {
+    if (!processing || !demo) return;
+    const id = window.setTimeout(() => change("preview"), 4000);
+    return () => window.clearTimeout(id);
+  }, [processing, demo]);
   useEffect(() => {
     fetch("/api/payment", { cache: "no-store" })
       .then((r) => r.json())
@@ -177,25 +205,23 @@ export function Payment({
         config.mode !== "off" &&
         (done ? (
           <div role="status" className="dx-result">
-            {phase === "approved" ? (
+            {phase !== "pending" ? (
               <>
+                {!real && (
+                  <div className="dx-badge">Modo de prueba · Sin cobro</div>
+                )}
                 <svg viewBox="0 0 120 120" aria-hidden="true">
                   <circle cx="60" cy="60" r="48" pathLength="1" />
                   <path d="M36 61 L53 78 L85 43" pathLength="1" />
                 </svg>
-                <h3>
-                  {real
-                    ? "Pago exitoso"
-                    : demo
-                      ? "Simulación exitosa"
-                      : "Pago de prueba aprobado"}
-                </h3>
+                <h3>Pago Exitoso</h3>
                 <strong>{amount}</strong>
-                <p>
-                  {real
-                    ? "Guarda tu número de operación. La agencia debe confirmar la disponibilidad."
-                    : "No se realizó ningún cobro ni se confirmó una reserva."}
-                </p>
+                {real && (
+                  <p>
+                    Guarda tu número de operación. La agencia debe confirmar la
+                    disponibilidad.
+                  </p>
+                )}
                 {receipt && <small>Operación {receipt}</small>}
               </>
             ) : (
@@ -212,6 +238,13 @@ export function Payment({
               Finalizar
             </button>
           </div>
+        ) : demo && processing ? (
+          <div role="status" className="dx-wait">
+            <div className="dx-badge">Modo de prueba · Sin cobro</div>
+            <div className="dx-ring">DX</div>
+            <h3>Procesando pago…</h3>
+            <div className="dx-line" />
+          </div>
         ) : (
           <>
             <div className="dx-notice">
@@ -219,30 +252,74 @@ export function Payment({
               {real
                 ? "Mercado Pago · Solo alquiler. La disponibilidad se confirma por separado."
                 : demo
-                  ? "Demostración sin cobro. Elige una tarjeta ficticia. No ingreses datos reales."
+                  ? "Modo de prueba · Sin cobro. Usa solo datos ficticios."
                   : "Modo de prueba de Mercado Pago. Usa solo datos de prueba."}
             </div>
             {processing && (
               <p role="status">
                 <LoaderCircle className="inline animate-spin" size={18} />{" "}
-                {demo ? "Simulando pago…" : "Procesando pago…"}
+                Procesando pago…
               </p>
             )}
             {error && <p role="alert">{error}</p>}
-            <div className="dx-card" aria-hidden="true">
-              <div>
-                <b>DriveX</b>
-                <strong>{label || "Tarjeta"}</strong>
+            {demo && (
+              <details className="dx-guide">
+                <summary>Ver tarjetas de prueba</summary>
+                {demoCards.map((n) => (
+                  <div key={n}>
+                    {cardBrand(n)} · <code>{groupDemo(n)}</code>
+                  </div>
+                ))}
+                <div>Vencimiento 11/30 · CVV 123 (Amex 1234)</div>
+              </details>
+            )}
+            <div
+              className={"dx-turn" + (back ? " dx-back" : "")}
+              aria-hidden="true"
+            >
+              <div className="dx-card">
+                <div>
+                  <b>DriveX</b>
+                  <strong key={label}>{label || "Tarjeta"}</strong>
+                </div>
+                <div>
+                  <CreditCard size={28} />
+                  <Wifi size={19} />
+                </div>
+                <span>
+                  <Reveal value={groupDemo(sample, true)} />
+                </span>
+                <div>
+                  <small>
+                    <Reveal value={demo ? holder || "TITULAR" : "ALQUILER"} />
+                  </small>
+                  {demo ? (
+                    <b>
+                      <Reveal
+                        value={expiry.padEnd(4, "•").replace(/^(.{2})/, "$1/")}
+                      />
+                    </b>
+                  ) : (
+                    <b>{amount}</b>
+                  )}
+                </div>
               </div>
-              <div>
-                <CreditCard size={28} />
-                <Wifi size={19} />
-              </div>
-              <span>{demo ? sample : "••••  ••••  ••••  ••••"}</span>
-              <div>
-                <small>{demo ? holder : "ALQUILER"}</small>
-                <b>{amount}</b>
-              </div>
+              {demo && (
+                <div className="dx-card dx-reverse">
+                  <b>DriveX</b>
+                  <div className="dx-stripe" />
+                  <div>
+                    CVV{" "}
+                    <strong>
+                      <Reveal
+                        value={"●"
+                          .repeat(security.length)
+                          .padEnd(cvv.length, "○")}
+                      />
+                    </strong>
+                  </div>
+                </div>
+              )}
             </div>
             <form
               ref={billing}
@@ -253,41 +330,81 @@ export function Payment({
                 busy.current = true;
                 lock(true);
                 change("busy");
-                window.setTimeout(() => change("approved"), 1250);
+                pick("");
+                code("");
+                expires("");
+                setHolder("");
               }}
             >
               {demo && (
                 <>
                   <label>
                     Número de tarjeta de prueba
-                    <select
-                      disabled={processing}
-                      value={sample}
-                      onChange={(e) => pick(e.target.value)}
-                    >
-                      {samples.map((n) => (
-                        <option key={n}>{n}</option>
-                      ))}
-                    </select>
+                    <input
+                      required
+                      inputMode="numeric"
+                      placeholder="0000 0000 0000 0000"
+                      autoComplete="off"
+                      value={groupDemo(sample)}
+                      pattern={sample.startsWith("37") ? ".{17}" : ".{19}"}
+                      title="Completa un número de prueba"
+                      onChange={(e) =>
+                        update(e.target.value, demoCards, (v) => {
+                          if (v.startsWith("37") !== sample.startsWith("37"))
+                            code("");
+                          pick(v);
+                        })
+                      }
+                    />
                   </label>
                   <div className="methods">
                     <label>
                       Vencimiento
-                      <input readOnly value="11/30" />
+                      <input
+                        required
+                        placeholder="MM/AA"
+                        inputMode="numeric"
+                        pattern="11/30"
+                        value={
+                          expiry.length > 2
+                            ? expiry.slice(0, 2) + "/" + expiry.slice(2)
+                            : expiry
+                        }
+                        onChange={(e) =>
+                          update(e.target.value, ["1130"], expires)
+                        }
+                      />
                     </label>
                     <label>
                       CVV
                       <input
-                        readOnly
-                        value={sample.startsWith("3") ? "1234" : "123"}
+                        required
+                        type="password"
+                        autoComplete="new-password"
+                        placeholder={cvv.length === 3 ? "•••" : "••••"}
+                        inputMode="numeric"
+                        pattern={cvv}
+                        value={security}
+                        onFocus={() => flip(true)}
+                        onBlur={() => flip(false)}
+                        onChange={(e) => update(e.target.value, [cvv], code)}
                       />
                     </label>
+                  </div>
+                  <div className="dx-help" aria-live="polite">
+                    {hint && <div role="alert">{hint}</div>}Prueba con{" "}
+                    {groupDemo(
+                      demoCards.find((n) => n.startsWith(sample)) ||
+                        demoCards[0],
+                    )}{" "}
+                    · 11/30 · CVV {cvv}
                   </div>
                   <label>
                     Nombre del titular
                     <input
                       required
                       pattern=".*\S.*"
+                      placeholder="Nombre y apellido ficticios"
                       value={holder}
                       maxLength={60}
                       onChange={(e) => setHolder(e.target.value)}
@@ -304,7 +421,6 @@ export function Payment({
                   maxLength={140}
                   pattern=".*\S.*"
                   placeholder="Calle y número"
-                  defaultValue={demo ? "Av. Ejemplo 123" : ""}
                 />
               </label>
               <label>
@@ -315,13 +431,11 @@ export function Payment({
                   maxLength={100}
                   pattern=".*\S.*"
                   placeholder="Lima, Miraflores"
-                  defaultValue={demo ? "Lima, Miraflores" : ""}
                 />
               </label>
               {demo && (
                 <button className="gold" disabled={processing}>
-                  <LockKeyhole size={17} />{" "}
-                  {processing ? "Procesando…" : "Simular pago de " + amount}
+                  <LockKeyhole size={17} /> Realizar pago · {amount}
                 </button>
               )}
             </form>

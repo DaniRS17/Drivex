@@ -33,3 +33,24 @@ export function paymentStatus(
     ? "approved"
     : "pending";
 }
+
+export const demoCards = [
+  "4009175332806176",
+  "5031755734530604",
+  "371180303257522",
+];
+export function groupDemo(value: string, mask = false) {
+  const amex = value.startsWith("37");
+  const digits = mask ? value.padEnd(amex ? 15 : 16, "•") : value;
+  return (
+    amex
+      ? [digits.slice(0, 4), digits.slice(4, 10), digits.slice(10)]
+      : digits.match(/.{1,4}/g) || []
+  )
+    .filter(Boolean)
+    .join(" ");
+}
+export function demoPrefix(raw: string, allowed: string[]) {
+  const digits = raw.replace(/\D/g, "");
+  return allowed.some((n) => n.startsWith(digits)) ? digits : null;
+}

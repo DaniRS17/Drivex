@@ -130,3 +130,16 @@ test("Solo se confirma el pago aprobado en el entorno, importe, moneda y orden e
   ])
     assert.equal(status(patch), "pending");
 });
+import { demoCards, groupDemo, demoPrefix } from "../src/lib/payment.ts";
+test("La demo admite únicamente secuencias de prueba y permite borrar", () => {
+  for (const n of demoCards) {
+    for (let i = 0; i <= n.length; i++) {
+      const part = n.slice(0, i);
+      assert.equal(demoPrefix(groupDemo(part), demoCards), part);
+    }
+    assert.equal(groupDemo(n, true), groupDemo(n));
+  }
+  assert.equal(demoPrefix("4999", demoCards), null);
+  assert.equal(demoPrefix("11/30", ["1130"]), "1130");
+  assert.equal(demoPrefix("999", ["123"]), null);
+});
