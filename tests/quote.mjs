@@ -130,16 +130,15 @@ test("Solo se confirma el pago aprobado en el entorno, importe, moneda y orden e
   ])
     assert.equal(status(patch), "pending");
 });
-import { demoCards, groupDemo, demoPrefix } from "../src/lib/payment.ts";
-test("La demo admite únicamente secuencias de prueba y permite borrar", () => {
-  for (const n of demoCards) {
-    for (let i = 0; i <= n.length; i++) {
+import { inputDigits, groupDemo } from "../src/lib/payment.ts";
+test("Entrada libre, formato y borrado en el simulador", () => {
+  for (const n of ["4999888877776666", "341234567890123", "1234567890123456789"]) {
+    for (let i = n.length; i >= 0; i--) {
       const part = n.slice(0, i);
-      assert.equal(demoPrefix(groupDemo(part), demoCards), part);
+      assert.equal(inputDigits(groupDemo(part), 19), part);
     }
-    assert.equal(groupDemo(n, true), groupDemo(n));
   }
-  assert.equal(demoPrefix("4999", demoCards), null);
-  assert.equal(demoPrefix("11/30", ["1130"]), "1130");
-  assert.equal(demoPrefix("999", ["123"]), null);
+  assert.equal(inputDigits("09/32", 4), "0932");
+  assert.equal(inputDigits("987", 4), "987");
+  assert.equal(inputDigits("00456", 4), "0045");
 });

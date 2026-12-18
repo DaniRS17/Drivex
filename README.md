@@ -106,7 +106,7 @@ Los dos selectores de zona de Locations.tsx y Catalog.tsx comparten un único va
 
 ## Paso 4 · Tarjeta
 
-La configuración por defecto es una simulación local. Las tarjetas son ejemplos fijos de [Mercado Pago Perú](https://www.mercadopago.com.pe/developers/es/docs/your-integrations/test/cards). El botón simula el resultado sin enviar la solicitud ni capturar números de tarjeta. WhatsApp sigue disponible en el paso 3. Los modelos sin tarifa solo se cotizan.
+La configuración por defecto es una simulación local. Usa datos ficticios de libre elección. El formulario procesa los campos de tarjeta en memoria y los limpia al simular el pago, sin enviarlos al servidor. WhatsApp sigue disponible en el paso 3. Los modelos sin tarifa solo se cotizan.
 
 Para probar el [Card Payment Brick](https://www.mercadopago.com.pe/developers/es/docs/checkout-bricks/card-payment-brick/default-rendering) en Preview, configura MP_MODE=test, MP_PUBLIC_KEY y MP_ACCESS_TOKEN de prueba (TEST-) en Vercel y vuelve a desplegar. El Access Token es secreto, solo para el servidor. Comprueba aprobación, rechazo, estado pendiente y que la operación aparezca en la cuenta del comercio peruano en PEN.
 

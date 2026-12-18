@@ -34,13 +34,8 @@ export function paymentStatus(
     : "pending";
 }
 
-export const demoCards = [
-  "4009175332806176",
-  "5031755734530604",
-  "371180303257522",
-];
 export function groupDemo(value: string, mask = false) {
-  const amex = value.startsWith("37");
+  const amex = /^3[47]/.test(value);
   const digits = mask ? value.padEnd(amex ? 15 : 16, "•") : value;
   return (
     amex
@@ -50,7 +45,6 @@ export function groupDemo(value: string, mask = false) {
     .filter(Boolean)
     .join(" ");
 }
-export function demoPrefix(raw: string, allowed: string[]) {
-  const digits = raw.replace(/\D/g, "");
-  return allowed.some((n) => n.startsWith(digits)) ? digits : null;
+export function inputDigits(raw: string, limit: number) {
+  return raw.replace(/\D/g, "").slice(0, limit);
 }

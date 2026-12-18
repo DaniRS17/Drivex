@@ -140,21 +140,6 @@
     display: none;
   }
 }
-.dx-guide,
-.dx-help {
-  font-size: 13px;
-  line-height: 1.8;
-  color: #d9c6a5;
-  margin-top: 10px;
-}
-.dx-guide summary {
-  cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-.dx-help {
-  margin-top: -10px;
-}
 .dx-turn {
   position: relative;
   max-width: 430px;
@@ -196,17 +181,6 @@
 }
 .dx-reverse strong {
   letter-spacing: 0.25em;
-}
-.dx-badge {
-  width: fit-content;
-  margin: 0 auto 12px;
-  padding: 6px 13px;
-  border: 1px solid #d8b67f88;
-  border-radius: 40px;
-  background: #2f281d;
-  color: #f9e2b7;
-  font-size: 13px;
-  font-weight: 600;
 }
 .dx-wait {
   text-align: center;

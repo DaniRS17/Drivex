@@ -3,7 +3,7 @@ import { useState, useRef, useEffect } from "react";
 import Script from "next/script";
 import { CreditCard, LoaderCircle, LockKeyhole, Wifi } from "lucide-react";
 import { money } from "@/lib/quote";
-import { cardBrand, demoCards, groupDemo, demoPrefix } from "@/lib/payment";
+import { cardBrand, groupDemo, inputDigits } from "@/lib/payment";
 import "./payment.css";
 
 type Config = { mode: "test" | "demo" | "live" | "off"; key?: string };
@@ -55,21 +55,7 @@ export function Payment({
   const [security, code] = useState("");
   const [back, flip] = useState(false);
   const [holder, setHolder] = useState("");
-  const [hint, guide] = useState("");
-  const cvv = sample.startsWith("37") ? "1234" : "123";
-  function update(
-    raw: string,
-    allowed: string[],
-    apply: (value: string) => void,
-  ) {
-    const next = demoPrefix(raw, allowed);
-    if (next === null) {
-      guide("Usa únicamente los datos de prueba indicados.");
-      return;
-    }
-    guide("");
-    apply(next);
-  }
+  const cvvLength = /^3[47]/.test(sample) ? 4 : 3;
   const [phase, change] = useState("idle");
   const [receipt, save] = useState("");
   const [error, warn] = useState("");
@@ -207,14 +193,11 @@ export function Payment({
           <div role="status" className="dx-result">
             {phase !== "pending" ? (
               <>
-                {!real && (
-                  <div className="dx-badge">Modo de prueba · Sin cobro</div>
-                )}
                 <svg viewBox="0 0 120 120" aria-hidden="true">
                   <circle cx="60" cy="60" r="48" pathLength="1" />
                   <path d="M36 61 L53 78 L85 43" pathLength="1" />
                 </svg>
-                <h3>Pago Exitoso</h3>
+                <h3>{real ? "Pago exitoso" : "Simulación completada"}</h3>
                 <strong>{amount}</strong>
                 {real && (
                   <p>
@@ -240,21 +223,20 @@ export function Payment({
           </div>
         ) : demo && processing ? (
           <div role="status" className="dx-wait">
-            <div className="dx-badge">Modo de prueba · Sin cobro</div>
             <div className="dx-ring">DX</div>
             <h3>Procesando pago…</h3>
             <div className="dx-line" />
           </div>
         ) : (
           <>
-            <div className="dx-notice">
-              <LockKeyhole size={18} />
-              {real
-                ? "Mercado Pago · Solo alquiler. La disponibilidad se confirma por separado."
-                : demo
-                  ? "Modo de prueba · Sin cobro. Usa solo datos ficticios."
-                  : "Modo de prueba de Mercado Pago. Usa solo datos de prueba."}
-            </div>
+            {!demo && (
+              <div className="dx-notice">
+                <LockKeyhole size={18} />
+                {real
+                  ? "Mercado Pago · Solo alquiler. La disponibilidad se confirma por separado."
+                  : "Mercado Pago · Entorno de pruebas"}
+              </div>
+            )}
             {processing && (
               <p role="status">
                 <LoaderCircle className="inline animate-spin" size={18} />{" "}
@@ -262,17 +244,6 @@ export function Payment({
               </p>
             )}
             {error && <p role="alert">{error}</p>}
-            {demo && (
-              <details className="dx-guide">
-                <summary>Ver tarjetas de prueba</summary>
-                {demoCards.map((n) => (
-                  <div key={n}>
-                    {cardBrand(n)} · <code>{groupDemo(n)}</code>
-                  </div>
-                ))}
-                <div>Vencimiento 11/30 · CVV 123 (Amex 1234)</div>
-              </details>
-            )}
             <div
               className={"dx-turn" + (back ? " dx-back" : "")}
               aria-hidden="true"
@@ -287,7 +258,7 @@ export function Payment({
                   <Wifi size={19} />
                 </div>
                 <span>
-                  <Reveal value={groupDemo(sample, true)} />
+                  <Reveal value={sample.length > 16 ? "•••• •••• •••• " + sample.slice(-4) : groupDemo(sample, true)} />
                 </span>
                 <div>
                   <small>
@@ -314,7 +285,7 @@ export function Payment({
                       <Reveal
                         value={"●"
                           .repeat(security.length)
-                          .padEnd(cvv.length, "○")}
+                          .padEnd(cvvLength, "○")}
                       />
                     </strong>
                   </div>
@@ -339,22 +310,16 @@ export function Payment({
               {demo && (
                 <>
                   <label>
-                    Número de tarjeta de prueba
+                    Número de tarjeta
                     <input
                       required
                       inputMode="numeric"
-                      placeholder="0000 0000 0000 0000"
+                      placeholder="•••• •••• •••• ••••"
                       autoComplete="off"
                       value={groupDemo(sample)}
-                      pattern={sample.startsWith("37") ? ".{17}" : ".{19}"}
-                      title="Completa un número de prueba"
-                      onChange={(e) =>
-                        update(e.target.value, demoCards, (v) => {
-                          if (v.startsWith("37") !== sample.startsWith("37"))
-                            code("");
-                          pick(v);
-                        })
-                      }
+                      pattern="[0-9 ]{16,23}"
+                      title="Ingresa entre 13 y 19 dígitos"
+                      onChange={(e) => pick(inputDigits(e.target.value, 19))}
                     />
                   </label>
                   <div className="methods">
@@ -364,14 +329,14 @@ export function Payment({
                         required
                         placeholder="MM/AA"
                         inputMode="numeric"
-                        pattern="11/30"
+                        pattern="(0[1-9]|1[0-2])/[0-9]{2}"
                         value={
                           expiry.length > 2
                             ? expiry.slice(0, 2) + "/" + expiry.slice(2)
                             : expiry
                         }
                         onChange={(e) =>
-                          update(e.target.value, ["1130"], expires)
+                          expires(inputDigits(e.target.value, 4))
                         }
                       />
                     </label>
@@ -381,30 +346,22 @@ export function Payment({
                         required
                         type="password"
                         autoComplete="new-password"
-                        placeholder={cvv.length === 3 ? "•••" : "••••"}
+                        placeholder={cvvLength === 3 ? "•••" : "••••"}
                         inputMode="numeric"
-                        pattern={cvv}
+                        pattern="[0-9]{3,4}"
                         value={security}
                         onFocus={() => flip(true)}
                         onBlur={() => flip(false)}
-                        onChange={(e) => update(e.target.value, [cvv], code)}
+                        onChange={(e) => code(inputDigits(e.target.value, 4))}
                       />
                     </label>
-                  </div>
-                  <div className="dx-help" aria-live="polite">
-                    {hint && <div role="alert">{hint}</div>}Prueba con{" "}
-                    {groupDemo(
-                      demoCards.find((n) => n.startsWith(sample)) ||
-                        demoCards[0],
-                    )}{" "}
-                    · 11/30 · CVV {cvv}
                   </div>
                   <label>
                     Nombre del titular
                     <input
                       required
                       pattern=".*\S.*"
-                      placeholder="Nombre y apellido ficticios"
+                      placeholder="Nombre y apellido"
                       value={holder}
                       maxLength={60}
                       onChange={(e) => setHolder(e.target.value)}
@@ -435,7 +392,7 @@ export function Payment({
               </label>
               {demo && (
                 <button className="gold" disabled={processing}>
-                  <LockKeyhole size={17} /> Realizar pago · {amount}
+                  <LockKeyhole size={17} /> Simular pago · {amount}
                 </button>
               )}
             </form>
