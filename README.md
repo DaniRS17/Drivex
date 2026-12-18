@@ -50,7 +50,7 @@ npm start
 | src/app/globals.css | Paleta, composición, animaciones y cortes para móvil |
 | src/app/icon.svg | Icono de pestaña |
 | src/components/Hero.tsx | Navegación, portada, carrusel de tres vehículos y animaciones |
-| src/components/Catalog.tsx | Formulario, filtros, tarjetas, diálogo y mensaje |
+| src/components/Catalog.tsx | Formulario, filtros, orden y tarjetas |
 | src/data/catalog.ts | Vehículos, precios diarios, lugares, categorías y preguntas |
 | src/lib/quote.ts | Fechas de Lima, días, moneda y enlace de WhatsApp |
 | public/autos | Fotos locales. El nombre de cada JPG coincide con el id numérico del auto |
@@ -81,3 +81,19 @@ Imágenes de Unsplash. [Licencia](https://unsplash.com/license). Referencias ori
 - [9.jpg](https://images.unsplash.com/photo-1552519507-da3b142c6e3d)
 - [12.jpg](https://images.unsplash.com/photo-1617788138017-80ad40651399)
 - [14.jpg](https://images.unsplash.com/photo-1559416523-140ddc3d238c)
+
+## Actualización de reservas
+
+- El catálogo incluye doce modelos ilustrativos. El orden recomendado sigue la lista en `src/data/catalog.ts`. También se puede ordenar por tarifa y capacidad.
+- `src/components/Calendar.tsx` permite seleccionar el intervalo. Al cambiar el día de recojo elige también la devolución. La fecha mínima es la de Lima.
+- `src/components/Reservation.tsx` muestra la ficha y los tres pasos de la solicitud. Se puede volver y modificar la información. El delivery se cotiza aparte. El resumen solo incluye la tarifa del vehículo.
+- Los datos personales del formulario se mantienen en memoria. El usuario debe copiar la solicitud y pegarla en el chat de la agencia. No se envían automáticamente. El portapapeles conserva la copia hasta que se reemplace. No hay bloqueo de stock ni registro de reservas en servidor.
+
+### Fotos de demostración adicionales
+
+- [3.jpg](https://images.unsplash.com/photo-1519641471654-76ce0107ad1b)
+- [4.jpg](https://images.unsplash.com/photo-1541899481282-d53bffe3c35d)
+- [7.jpg](https://images.unsplash.com/photo-1494976388531-d1058494cdd8)
+- [10.jpg](https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6)
+- [13.jpg](https://images.unsplash.com/photo-1502877338535-766e1452684a)
+- [15.jpg](https://images.unsplash.com/photo-1511919884226-fd3cad34687c)

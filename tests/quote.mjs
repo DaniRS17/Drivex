@@ -16,3 +16,34 @@ test("Mensaje con acentos", () =>
     new URL(whatsapp("Perú & Lima")).searchParams.get("text"),
     "Perú & Lima",
   ));
+
+import { orderFleet } from "../src/lib/quote.ts";
+const fleet = [
+  { category: "SUV", rate: 360, seats: 7 },
+  { category: "SUV", rate: 240, seats: 5 },
+  { category: "Premium", rate: 990, seats: 2 },
+];
+test("Ordena sin modificar recomendaciones", () => {
+  assert.deepEqual(
+    orderFleet(fleet, "Todos", "Menor precio").map((c) => c.rate),
+    [240, 360, 990],
+  );
+  assert.deepEqual(
+    orderFleet(fleet, "Todos", "Mayor precio").map((c) => c.rate),
+    [990, 360, 240],
+  );
+  assert.deepEqual(
+    orderFleet(fleet, "Todos", "Recomendados").map((c) => c.rate),
+    [360, 240, 990],
+  );
+});
+test("Filtro y orden combinados", () => {
+  assert.deepEqual(
+    orderFleet(fleet, "SUV", "Menor precio").map((c) => c.rate),
+    [240, 360],
+  );
+  assert.deepEqual(
+    orderFleet(fleet, "Todos", "Más asientos").map((c) => c.seats),
+    [7, 5, 2],
+  );
+});

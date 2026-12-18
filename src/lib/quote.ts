@@ -22,3 +22,16 @@ export function whatsapp(text: string) {
     encodeURIComponent(text)
   );
 }
+
+export function orderFleet<
+  T extends { rate: number; seats: number; category: string },
+>(cars: T[], category: string, order: string) {
+  const filtered = cars.filter(
+    (c) => category === "Todos" || category === c.category,
+  );
+  if (order === "Menor precio") return filtered.sort((a, b) => a.rate - b.rate);
+  if (order === "Mayor precio") return filtered.sort((a, b) => b.rate - a.rate);
+  if (order === "Más asientos")
+    return filtered.sort((a, b) => b.seats - a.seats);
+  return filtered;
+}

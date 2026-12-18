@@ -1,82 +1,37 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useState, useEffect } from "react";
 import Image from "next/image";
-import { motion, useReducedMotion } from "motion/react";
 import {
-  ArrowUpRight,
-  CalendarDays,
-  CarFront,
-  Check,
-  Copy,
   MapPin,
-  MessageCircle,
+  CarFront,
   Search,
-  Settings2,
+  ArrowUpRight,
   Users,
-  X,
+  Settings2,
+  ArrowUpDown,
 } from "lucide-react";
-import { categories, places, fleet, type Car } from "@/data/catalog";
-import {
-  today,
-  duration,
-  addDays,
-  formatDate,
-  money,
-  number,
-  whatsapp,
-} from "@/lib/quote";
+import { motion, useReducedMotion } from "motion/react";
+import { fleet, places, categories, type Car } from "@/data/catalog";
+import { today, addDays, duration, money, orderFleet } from "@/lib/quote";
+import { Dates, type Range } from "./Calendar";
+import { Reservation } from "./Reservation";
+import "./reservations.css";
 
 export function Catalog() {
-  const [min, setMin] = useState("");
-  const [start, setStart] = useState("");
-  const [end, setEnd] = useState("");
+  const [range, setRange] = useState<Range>({ start: "", end: "" });
   const [place, setPlace] = useState(places[0]);
-  const [category, setCategory] = useState(categories[0]);
-  const [car, select] = useState<Car | null>(null);
-  const [copied, setCopied] = useState(false);
-  const [error, setError] = useState(false);
-  const dialog = useRef<HTMLDialogElement>(null);
+  const [category, setCategory] = useState("Todos");
+  const [order, setOrder] = useState("Recomendados");
+  const [choice, setChoice] = useState<{ car: Car; detail: boolean } | null>(
+    null,
+  );
   const reduce = useReducedMotion();
-  const days = duration(start, end, min);
-  const message = car
-    ? "Hola, DriveX. Quisiera consultar disponibilidad del " +
-      car.name +
-      " para " +
-      place +
-      ".\nDel " +
-      formatDate(start) +
-      " al " +
-      formatDate(end) +
-      " (" +
-      days +
-      " días).\nTotal estimado " +
-      money(days * car.rate) +
-      ". ¿Me confirman el precio y los requisitos?"
-    : "";
+  const list = orderFleet(fleet, category, order);
+  const days = duration(range.start, range.end, today());
   useEffect(() => {
-    const d = today();
-    setMin(d);
-    setStart(addDays(d, 1));
-    setEnd(addDays(d, 4));
+    const t = today();
+    setRange({ start: addDays(t, 1), end: addDays(t, 4) });
   }, []);
-  useEffect(() => {
-    if (car) dialog.current?.showModal();
-  }, [car]);
-  function changeStart(value: string) {
-    setStart(value);
-    if (value && end <= value) setEnd(addDays(value, 1));
-  }
-  function open(item: Car) {
-    if (!days || start < today()) {
-      setMin(today());
-      document.querySelector("form")?.reportValidity();
-      location.hash = "cotizar";
-      return;
-    }
-    setCopied(false);
-    setError(false);
-    select(item);
-  }
   return (
     <>
       <div className="wrap booking" id="cotizar">
@@ -97,33 +52,8 @@ export function Catalog() {
               ))}
             </select>
           </label>
-          <label>
-            <span>
-              <CalendarDays />
-              Recojo
-            </span>
-            <input
-              required
-              type="date"
-              min={min}
-              value={start}
-              onChange={(e) => changeStart(e.target.value)}
-            />
-          </label>
-          <label>
-            <span>
-              <CalendarDays />
-              Devolución
-            </span>
-            <input
-              required
-              type="date"
-              min={start ? addDays(start, 1) : min}
-              value={end}
-              onChange={(e) => setEnd(e.target.value)}
-            />
-          </label>
-          <label>
+          <Dates range={range} onChange={setRange} />
+          <label className="kind">
             <span>
               <CarFront />
               Tipo de auto
@@ -138,145 +68,114 @@ export function Catalog() {
             </select>
           </label>
           <button className="gold">
-            <Search size={19} />
+            <Search size={18} />
             Buscar autos
           </button>
         </form>
       </div>
-      <section id="flota" className="wrap">
+      <section className="wrap" id="flota">
         <div className="eyebrow">Colección DriveX</div>
-        <div className="flex flex-wrap items-center justify-between gap-6">
+        <div className="flex flex-wrap items-center justify-between gap-5">
           <h2>Nuestra flota</h2>
-          <div className="filters flex flex-wrap gap-2">
-            {categories.map((c) => (
-              <button
-                key={c}
-                aria-pressed={category === c}
-                onClick={() => setCategory(c)}
-              >
-                {c}
-              </button>
-            ))}
-          </div>
+          <label className="sort">
+            <ArrowUpDown size={17} />
+            <select
+              aria-label="Ordenar vehículos"
+              value={order}
+              onChange={(e) => setOrder(e.target.value)}
+            >
+              {[
+                "Recomendados",
+                "Menor precio",
+                "Mayor precio",
+                "Más asientos",
+              ].map((o) => (
+                <option key={o}>{o}</option>
+              ))}
+            </select>
+          </label>
+        </div>
+        <div className="filters mt-7 flex flex-wrap gap-2">
+          {categories.map((c) => (
+            <button
+              key={c}
+              aria-pressed={category === c}
+              onClick={() => setCategory(c)}
+            >
+              {c}
+            </button>
+          ))}
         </div>
         <p className="summary" aria-live="polite">
-          {days
-            ? place +
-              " · " +
-              days +
-              (days === 1 ? " día" : " días") +
-              " de alquiler"
-            : "Revisa las fechas para cotizar."}
+          {list.length} {list.length === 1 ? "modelo" : "modelos"} · {place} ·{" "}
+          {days} {days === 1 ? "día" : "días"} de alquiler
         </p>
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {fleet
-            .filter((c) => category === "Todos" || c.category === category)
-            .map((item) => (
-              <motion.article
-                key={item.id}
-                initial={reduce ? false : { y: 22, opacity: 0 }}
-                whileInView={{ y: 0, opacity: 1 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5 }}
+          {list.map((car) => (
+            <motion.article
+              key={car.id}
+              layout={!reduce}
+              initial={reduce ? false : { opacity: 0, y: 12 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.35 }}
+            >
+              <button
+                className="picture block w-full"
+                aria-label={"Ver " + car.name}
+                onClick={() => setChoice({ car, detail: true })}
               >
-                <div className="picture">
-                  <Image
-                    src={"/autos/" + item.id + ".jpg"}
-                    alt={item.name}
-                    fill
-                    unoptimized
-                  />
-                  <span>{item.category}</span>
-                </div>
-                <div className="details">
-                  <h3>{item.name}</h3>
-                  <p className="flex gap-2 items-center">
-                    <Users size={16} />
-                    {item.seats} asientos{" "}
-                    <Settings2 className="ml-3" size={16} />
-                    {item.transmission}
-                  </p>
-                  <div className="price flex items-center justify-between gap-2">
-                    <div>
-                      <strong>{money(item.rate)}</strong> / día
-                      <br />
-                      {days > 0 && (
-                        <small>Total est. {money(days * item.rate)}</small>
-                      )}
-                    </div>
-                    <button onClick={() => open(item)}>
-                      Cotizar <ArrowUpRight size={17} />
-                    </button>
+                <Image
+                  src={"/autos/" + car.id + ".jpg"}
+                  alt={car.name}
+                  fill
+                  unoptimized
+                />
+                <span>{car.category}</span>
+              </button>
+              <div className="details">
+                <h3>{car.name}</h3>
+                <p className="flex items-center gap-2">
+                  <Users size={16} />
+                  {car.seats} asientos <Settings2 className="ml-3" size={16} />
+                  {car.transmission}
+                </p>
+                <div className="price flex items-center justify-between gap-1">
+                  <div>
+                    <strong>{money(car.rate)}</strong> / día
                   </div>
+                  {days > 0 && <small>Total {money(car.rate * days)}</small>}
                 </div>
-              </motion.article>
-            ))}
+                <div className="actions">
+                  <button onClick={() => setChoice({ car, detail: true })}>
+                    Ver detalle
+                  </button>
+                  <button
+                    className="gold"
+                    onClick={() => setChoice({ car, detail: false })}
+                  >
+                    Reservar <ArrowUpRight size={16} />
+                  </button>
+                </div>
+              </div>
+            </motion.article>
+          ))}
         </div>
         <p className="summary">
-          Fotos, vehículos y tarifas de ejemplo. La agencia debe confirmar el
-          precio final y la disponibilidad.
+          Modelos, características y tarifas de ejemplo. Disponibilidad sujeta a
+          confirmación.
         </p>
       </section>
-      <dialog
-        data-lenis-prevent
-        ref={dialog}
-        onClose={() => select(null)}
-        aria-labelledby="quote-title"
-      >
-        <div className="flex items-center justify-between">
-          <div className="eyebrow">Tu cotización</div>
-          <button aria-label="Cerrar" onClick={() => dialog.current?.close()}>
-            <X />
-          </button>
-        </div>
-        <h3 id="quote-title">{car?.name}</h3>
-        <p>
-          {place}
-          <br />
-          {formatDate(start)} — {formatDate(end)}
-        </p>
-        <div className="price flex justify-between">
-          <span>
-            {days} × {money(car?.rate ?? 0)}
-          </span>
-          <strong>{money(days * (car?.rate ?? 0))}</strong>
-        </div>
-        <p>
-          Total estimado. La consulta no confirma una reserva.{" "}
-          {!/^\d{8,15}$/.test(number) &&
-            "Selecciona el contacto de la agencia al abrir WhatsApp."}
-        </p>
-        <a
-          className="gold w-full"
-          href={whatsapp(message)}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <MessageCircle size={19} />
-          Consultar por WhatsApp
-        </a>
-        <button
-          className="copy"
-          onClick={async () => {
-            try {
-              await navigator.clipboard.writeText(message);
-              setCopied(true);
-            } catch {
-              setError(true);
-            }
-          }}
-        >
-          {copied ? <Check size={16} /> : <Copy size={16} />}
-          {copied ? "Copiado" : "Copiar cotización"}
-        </button>
-        {error && (
-          <textarea
-            readOnly
-            value={message}
-            aria-label="Cotización para copiar"
-          />
-        )}
-      </dialog>
+      {choice && (
+        <Reservation
+          {...choice}
+          range={range}
+          setRange={setRange}
+          place={place}
+          setPlace={setPlace}
+          close={() => setChoice(null)}
+        />
+      )}
     </>
   );
 }
