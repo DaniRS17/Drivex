@@ -1,52 +1,26 @@
 import images from "@/data/photos.json";
+import studio from "@/data/studio.json";
 import type { Car } from "@/data/catalog";
-import Image from "next/image";
-export function VehicleImage({ car, photo }: { car?: Car; photo?: string }) {
-  if (car && car.id < 100)
-    return (
-      <Image
-        fill
-        unoptimized
-        src={"/autos/" + car.id + ".jpg"}
-        alt={car.name}
-      />
-    );
-  const index = images.indexOf(photo || car?.photo || "");
-  const tile =
-    index >= 0
-      ? index
-      : images.indexOf(
-          car?.category === "Sedán"
-            ? "0_6"
-            : car?.category === "Compacto"
-              ? "10_10"
-              : car?.seats === 7
-                ? "22_10"
-                : "22_9",
-        );
-  const rows = Math.ceil(images.length / 7);
+
+export function VehicleImage({ car }: { car: Car }) {
+  const index = studio.indexOf(car.id);
+  const tile = index >= 0 ? index : images.indexOf(car.photo || "");
+  const rows = Math.ceil((index >= 0 ? studio : images).length / 7);
+  const sheet = index >= 0 ? "studio" : "flota";
+  if (tile < 0) return <div className="car-studio">{car.name}</div>;
   return (
-    <div
-      className="car-studio"
-      role="img"
-      aria-label={
-        index < 0
-          ? "Imagen de categoría " + car?.category
-          : car?.name || "Vehículo de referencia"
-      }
-    >
+    <div className="car-studio" role="img" aria-label={car.name}>
       <div
         style={{
-          backgroundImage: "url(/autos/flota.webp)",
+          backgroundImage: "url(/autos/" + sheet + ".webp)",
           backgroundSize: "700% " + rows * 100 + "%",
           backgroundPosition:
             ((tile % 7) * 100) / 6 +
             "% " +
-            (Math.floor(tile / 7) * 100) / (rows - 1) +
+            (Math.floor(tile / 7) * 100) / Math.max(1, rows - 1) +
             "%",
         }}
       />
-      {index < 0 && <small>Imagen de categoría</small>}
     </div>
   );
 }

@@ -158,10 +158,7 @@ export function Reservation({
                   {car.bags} {car.bags === 1 ? "maleta" : "maletas"}
                 </span>
               </div>
-              <p>
-                Ficha referencial. Confirma con la agencia el equipamiento de la
-                unidad.
-              </p>
+              <p>Confirma con la agencia el equipamiento de la unidad.</p>
             </>
           )}
           {step < 2 && (
@@ -366,16 +363,7 @@ export function Reservation({
           <h3>Resumen de la reserva</h3>
           {step > 0 && photo}
           <strong>{car.name}</strong>
-          {car.source && (
-            <a
-              className="source"
-              href={car.source}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {car.reference} ↗
-            </a>
-          )}
+
           <dl>
             <dt>Recojo</dt>
             <dd>{formatDate(range.start)}</dd>
@@ -401,8 +389,8 @@ export function Reservation({
             Total estimado <b>{total}</b>
           </div>
           <small>
-            {delivery ? "El delivery se cotiza aparte. " : ""}Tarifa referencial
-            sujeta a disponibilidad.
+            {delivery ? "El delivery se cotiza aparte. " : ""}Precio sujeto a
+            confirmación.
           </small>
           {step > 1 && (
             <button className="edit" onClick={() => next(1)}>

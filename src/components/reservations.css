@@ -381,13 +381,7 @@ dialog.reservation {
 .reserve-photo .car-studio > div {
   width: 86%;
 }
-.car-studio small {
-  position: absolute;
-  right: 10px;
-  bottom: 5px;
-  color: #625e58;
-  font-size: 10px;
-}
+
 .group-tile:hover .car-studio > div,
 .picture:hover .car-studio > div {
   transform: scale(1.06);
@@ -415,7 +409,6 @@ dialog.reservation {
 .group-end strong,
 .group-end svg,
 .browse,
-.source,
 .catalog-tools svg {
   color: var(--gold);
 }
@@ -426,12 +419,7 @@ dialog.reservation {
   height: 35px;
   padding: 7px;
 }
-.group-end small {
-  display: block;
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.16em;
-}
+
 .browse {
   display: inline-flex;
   align-items: center;
@@ -453,19 +441,7 @@ label.finder {
   border-radius: 6px;
   padding: 13px !important;
 }
-.source,
-.basis {
-  display: block;
-  margin-top: 10px;
-  font-size: 12px;
-}
-.source {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.basis {
-  color: var(--muted);
-}
+
 .zones {
   display: grid;
   align-items: center;
@@ -537,5 +513,22 @@ label.finder {
   }
   .group-body h3 {
     font-size: 19px;
+  }
+}
+
+.featured-name {
+  font:
+    600 17px/1.35 "Manrope Variable",
+    sans-serif;
+  color: var(--gold);
+  margin-top: 8px;
+  letter-spacing: -0.02em;
+}
+.group-body p {
+  margin-top: 7px;
+}
+@media (max-width: 640px) {
+  .featured-name {
+    font-size: 14px;
   }
 }

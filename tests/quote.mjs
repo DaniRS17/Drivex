@@ -47,7 +47,7 @@ test("Filtro y orden combinados", () => {
     [7, 5, 2],
   );
 });
-import { fleet as catalog, groups } from "../src/data/catalog.ts";
+import { fleet as catalog, groups, featuredCar } from "../src/data/catalog.ts";
 test("Flota y cobertura de tarifas", () => {
   assert.equal(catalog.length, 114);
   assert.equal(new Set(catalog.map((c) => c.name)).size, 114);
@@ -66,4 +66,30 @@ test("Flota y cobertura de tarifas", () => {
   );
   for (const order of ["Menor precio", "Mayor precio"])
     assert.equal(orderFleet(catalog, "Todos", order).at(-1).rate, 0);
+});
+
+import studio from "../src/data/studio.json" with { type: "json" };
+import images from "../src/data/photos.json" with { type: "json" };
+test("Cada modelo tiene una imagen propia", () => {
+  const tiles = catalog.map((c) => {
+    if (studio.includes(c.id)) return "studio/" + studio.indexOf(c.id);
+    assert.ok(images.includes(c.photo), c.name);
+    return "flota/" + c.photo;
+  });
+  assert.equal(new Set(tiles).size, catalog.length);
+});
+test("Destacados por tarifa máxima diaria", () => {
+  for (const [category] of groups) {
+    const car = featuredCar(category);
+    assert.equal(
+      car.rate,
+      Math.max(
+        ...catalog.filter((c) => c.category === category).map((c) => c.rate),
+      ),
+    );
+  }
+  assert.deepEqual(
+    groups.map(([category]) => featuredCar(category).name),
+    ["Toyota Fortuner", "Audi A6", "Toyota Hilux", "Toyota Avanza"],
+  );
 });

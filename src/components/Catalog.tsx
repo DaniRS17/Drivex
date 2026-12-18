@@ -12,7 +12,13 @@ import {
   ArrowUpDown,
 } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
-import { fleet, groups, categories, type Car } from "@/data/catalog";
+import {
+  featuredCar,
+  fleet,
+  groups,
+  categories,
+  type Car,
+} from "@/data/catalog";
 import { today, addDays, duration, money, orderFleet } from "@/lib/quote";
 import { Dates, type Range } from "./Calendar";
 import { Reservation } from "./Reservation";
@@ -30,7 +36,8 @@ export function Catalog() {
   const [expanded, expand] = useState(false);
   const [term, search] = useState("");
   const [limit, show] = useState(12);
-  function browse(type: string) {
+  function browse(type: string, resetOrder = false) {
+    if (resetOrder) setOrder("Recomendados");
     setCategory(type);
     expand(true);
     show(12);
@@ -47,6 +54,11 @@ export function Catalog() {
   const list = orderFleet(fleet, category, order).filter((c) =>
     normalize(c.name).includes(normalize(term)),
   );
+  if (order === "Recomendados" && groups.some(([type]) => type === category)) {
+    const top = featuredCar(category);
+    const position = list.indexOf(top);
+    if (position > 0) list.unshift(...list.splice(position, 1));
+  }
   const days = duration(range.start, range.end, today());
   useEffect(() => {
     const t = today();
@@ -111,27 +123,24 @@ export function Catalog() {
         </div>
         {!expanded ? (
           <div className="groups">
-            {groups.map(([name, caption, photo]) => {
-              const models = fleet.filter((c) => c.category === name);
-              const rate = Math.min(
-                ...models.filter((c) => c.rate).map((c) => c.rate),
-              );
+            {groups.map(([name, caption]) => {
+              const model = featuredCar(name);
               return (
                 <button
                   key={name}
                   className="group-tile"
-                  onClick={() => browse(name)}
+                  onClick={() => browse(name, true)}
                 >
                   <div className="group-img">
-                    <VehicleImage photo={photo} />
+                    <VehicleImage car={model} />
                   </div>
                   <div className="group-body">
                     <h3>{name}</h3>
+                    <div className="featured-name">{model.name}</div>
                     <p>{caption}</p>
                     <div className="group-end">
                       <div>
-                        <small>Desde</small>
-                        <strong>{money(rate)}</strong> / día
+                        <strong>{money(model.rate)}</strong> / día
                       </div>
                       <ArrowUpRight />
                     </div>
@@ -229,13 +238,7 @@ export function Catalog() {
                         <small>Total {money(car.rate * days)}</small>
                       )}
                     </div>
-                    <small className="basis">
-                      {car.rate
-                        ? car.estimate
-                          ? "Estimación por modelo similar"
-                          : "Referencia de mercado"
-                        : "Tarifa a solicitud"}
-                    </small>
+
                     <div className="actions">
                       <button onClick={() => setChoice({ car, detail: true })}>
                         Ver detalle
@@ -270,9 +273,8 @@ export function Catalog() {
           </>
         )}
         <p className="summary">
-          Tarifas diarias referenciales en soles. Algunas son promocionales o
-          estimadas por segmento. Consulta la fuente en cada ficha. La
-          cobertura, el precio y la disponibilidad se confirman para cada zona.
+          Precios estimados en soles por día. La tarifa final y la
+          disponibilidad se confirman al reservar.
         </p>
         <div className="zones">
           <div>

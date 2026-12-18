@@ -8,10 +8,10 @@ export const categories = [
   "Premium",
 ];
 export const groups = [
-  ["SUV", "Viajes en familia y rutas largas", "11_5"],
-  ["Sedán", "Ciudad y traslados de trabajo", "6_8"],
-  ["Pick-up", "Carga y caminos exigentes", "13_5"],
-  ["Van", "Grupos y equipaje adicional", "0_5"],
+  ["SUV", "Viajes en familia y rutas largas"],
+  ["Sedán", "Ciudad y traslados de trabajo"],
+  ["Pick-up", "Carga y caminos exigentes"],
+  ["Van", "Grupos y equipaje adicional"],
 ];
 export type Car = {
   id: number;
@@ -468,3 +468,14 @@ export const questions = [
     "Selecciona Aeropuerto Jorge Chávez en el cotizador. Añade tu hora de llegada al mensaje para coordinar el punto de encuentro y confirmar el costo.",
   ],
 ];
+
+// En empates, primero la tarifa del modelo y luego las estimadas.
+export function featuredCar(category: string) {
+  const car = fleet
+    .filter((c) => c.category === category && c.rate > 0)
+    .sort(
+      (a, b) => b.rate - a.rate || Number(a.estimate) - Number(b.estimate),
+    )[0];
+  if (!car) throw new Error("Falta una tarifa para " + category);
+  return car;
+}
