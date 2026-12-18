@@ -199,7 +199,6 @@ export function Payment({
                 </svg>
                 <h3>{real ? "Pago Exitoso" : "Proceso completado"}</h3>
                 <strong>{amount}</strong>
-                {!real && <p>No se realizó ningún cargo.</p>}
                 {real && (
                   <p>
                     Guarda tu número de operación. La agencia debe confirmar la
@@ -230,7 +229,9 @@ export function Payment({
           </div>
         ) : (
           <>
-            {!demo && (
+            {demo ? (
+              <p className="dx-notice">Usa datos ficticios de tarjeta.</p>
+            ) : (
               <div className="dx-notice">
                 <LockKeyhole size={18} />
                 {real
