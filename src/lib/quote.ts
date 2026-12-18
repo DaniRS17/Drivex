@@ -1,0 +1,24 @@
+const day = 86400000;
+export function today() {
+  return new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Lima" }).format(
+    new Date(),
+  );
+}
+export function addDays(date: string, n: number) {
+  return new Date(Date.parse(date) + n * day).toISOString().slice(0, 10);
+}
+export function duration(start: string, end: string, min: string) {
+  const days = (Date.parse(end) - Date.parse(start)) / day;
+  return start >= min && Number.isInteger(days) && days > 0 ? days : 0;
+}
+export const money = (amount: number) => "S/ " + amount.toLocaleString("es-PE");
+export const formatDate = (date: string) => date.split("-").reverse().join("/");
+export const number = (process.env.NEXT_PUBLIC_WHATSAPP || "").trim();
+export function whatsapp(text: string) {
+  return (
+    "https://wa.me/" +
+    (/^\d{8,15}$/.test(number) ? number : "") +
+    "?text=" +
+    encodeURIComponent(text)
+  );
+}
