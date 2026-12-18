@@ -1,5 +1,6 @@
 "use client";
 import { useRef, useEffect, useState } from "react";
+import { Payment } from "./Payment";
 import { VehicleImage } from "./VehicleImage";
 import { Locations } from "./Locations";
 import {
@@ -53,6 +54,7 @@ export function Reservation({
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
+  const [locked, lock] = useState(false);
   const [copied, copy] = useState(false);
   const [fallback, manual] = useState(false);
 
@@ -97,12 +99,17 @@ export function Reservation({
       className="reservation"
       aria-labelledby="reserve-title"
       ref={dlg}
+      onCancel={(e) => {
+        if (locked) e.preventDefault();
+      }}
       onClose={(event) => {
         if (event.target === event.currentTarget) close();
       }}
     >
       <div className="res-top">
-        {step > (detail ? 0 : 1) ? (
+        {locked ? (
+          <div />
+        ) : step > (detail ? 0 : 1) ? (
           <button onClick={() => next(step - 1)}>
             <ArrowLeft size={17} /> Atrás
           </button>
@@ -115,6 +122,7 @@ export function Reservation({
           Drive<b>X</b>
         </span>
         <button
+          disabled={locked}
           aria-label="Cerrar reserva"
           onClick={() => dlg.current?.close()}
         >
@@ -124,7 +132,9 @@ export function Reservation({
       <div className="res-columns">
         <div>
           <div className="eyebrow">
-            {step === 0 ? car.category : "Reserva · Paso " + step + " de 3"}
+            {step === 0
+              ? car.category
+              : "Reserva · Paso " + step + (car.rate ? " de 4" : " de 3")}
           </div>
           <h2 ref={heading} tabIndex={-1} id="reserve-title">
             {
@@ -133,6 +143,7 @@ export function Reservation({
                 "Fechas y entrega",
                 "Tus datos",
                 "Revisa tu solicitud",
+                "Pago con tarjeta",
               ][step]
             }
           </h2>
@@ -286,8 +297,8 @@ export function Reservation({
                 />
               </label>
               <small>
-                Estos datos quedan en esta ventana hasta que cierres la reserva.
-                Podrás revisarlos antes de compartirlos.
+                Podrás revisar tus datos antes de enviarlos. Si pagas en línea,
+                compartiremos los datos de tu solicitud con Mercado Pago.
               </small>
               <button className="gold">
                 Revisar reserva <ArrowRight size={18} />
@@ -306,6 +317,18 @@ export function Reservation({
               <button className="edit" onClick={() => next(2)}>
                 Editar datos
               </button>
+              {car.rate > 0 && (
+                <>
+                  <button
+                    className="gold mt-5 w-full"
+                    disabled={!days}
+                    onClick={() => next(4)}
+                  >
+                    Continuar al pago <ArrowRight size={18} />
+                  </button>
+                  <h3 className="mt-6">O solicita tu reserva por WhatsApp</h3>
+                </>
+              )}
               <p>
                 Copia la solicitud y pégala en WhatsApp.{" "}
                 {hasNumber
@@ -336,7 +359,7 @@ export function Reservation({
                 />
               )}
               <a
-                className="gold w-full mt-3"
+                className="outline-btn w-full mt-3"
                 href={
                   hasNumber
                     ? "https://wa.me/" + number
@@ -357,6 +380,24 @@ export function Reservation({
                 antes de enviar.
               </small>
             </>
+          )}
+          {step === 4 && (
+            <Payment
+              lock={lock}
+              finish={() => dlg.current?.close()}
+              booking={{
+                carId: car.id,
+                start: range.start,
+                end: range.end,
+                amount: car.rate * days,
+                name,
+                email,
+                phone,
+                delivery,
+                address: delivery ? address : "",
+                place,
+              }}
+            />
           )}
         </div>
         <aside aria-label="Resumen de la reserva">
@@ -392,7 +433,7 @@ export function Reservation({
             {delivery ? "El delivery se cotiza aparte. " : ""}Precio sujeto a
             confirmación.
           </small>
-          {step > 1 && (
+          {step > 1 && !locked && (
             <button className="edit" onClick={() => next(1)}>
               Editar fechas y entrega
             </button>

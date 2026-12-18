@@ -93,3 +93,40 @@ test("Destacados por tarifa máxima diaria", () => {
     ["Toyota Fortuner", "Audi A6", "Toyota Hilux", "Toyota Avanza"],
   );
 });
+
+import { paymentStatus, cardBrand } from "../src/lib/payment.ts";
+test("Marca de la tarjeta a partir del prefijo", () => {
+  for (const [bin, brand] of Object.entries({
+    400917: "Visa",
+    503175: "Mastercard",
+    521234: "Mastercard",
+    222100: "Mastercard",
+    371180: "American Express",
+    360000: "Diners Club",
+    9: "",
+  }))
+    assert.equal(cardBrand(bin), brand);
+});
+test("Solo se confirma el pago aprobado en el entorno, importe, moneda y orden esperados", () => {
+  const p = {
+    status: "approved",
+    transaction_amount: 250,
+    id: 1,
+    currency_id: "PEN",
+    external_reference: "a",
+    live_mode: true,
+  };
+  const status = (patch) => paymentStatus({ ...p, ...patch }, 250, "a", true);
+  assert.equal(status({}), "approved");
+  assert.equal(status({ status: "rejected" }), "rejected");
+  for (const patch of [
+    { status: "in_process" },
+    { status: "pending" },
+    { transaction_amount: 10 },
+    { id: null },
+    { currency_id: "USD" },
+    { external_reference: "b" },
+    { live_mode: false },
+  ])
+    assert.equal(status(patch), "pending");
+});

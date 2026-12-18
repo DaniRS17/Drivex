@@ -103,3 +103,11 @@ Las tarifas en PEN son referencias estáticas para cotización, no contratos con
 La hoja de miniaturas flota.webp está indexada por src/data/photos.json. Los créditos están en FOTOS.md. La hoja studio.webp usa los IDs de src/data/studio.json y tiene prioridad. Si falta la imagen se muestra el nombre. Los enlaces de tarifas se mantienen solo en los datos internos. Sustituye las imágenes de referencia por fotos propias de las unidades y revisa las autorizaciones de uso antes de la explotación comercial.
 
 Los dos selectores de zona de Locations.tsx y Catalog.tsx comparten un único valor con Reservation.tsx. Lima (provincias) se distingue de los 43 distritos de la capital. Callao y el aeropuerto tienen entradas propias. Estas opciones solicitan coordinación y no implican sedes en los destinos.
+
+## Paso 4 · Tarjeta
+
+La configuración por defecto es una simulación local. Las tarjetas son ejemplos fijos de [Mercado Pago Perú](https://www.mercadopago.com.pe/developers/es/docs/your-integrations/test/cards). El botón simula el resultado sin enviar la solicitud ni capturar números de tarjeta. WhatsApp sigue disponible en el paso 3. Los modelos sin tarifa solo se cotizan.
+
+Para probar el [Card Payment Brick](https://www.mercadopago.com.pe/developers/es/docs/checkout-bricks/card-payment-brick/default-rendering) en Preview, configura MP_MODE=test, MP_PUBLIC_KEY y MP_ACCESS_TOKEN de prueba (TEST-) en Vercel y vuelve a desplegar. El Access Token es secreto, solo para el servidor. Comprueba aprobación, rechazo, estado pendiente y que la operación aparezca en la cuenta del comercio peruano en PEN.
+
+MP_MODE=live habilita cobros con credenciales de producción. Antes de activarlo, confirma tarifas, disponibilidad y política de cancelación. El importe corresponde al alquiler completo sin delivery. La operación lleva la solicitud y dirección de facturación en metadata de Mercado Pago. No hay bloqueo de inventario, emisión de comprobantes ni conciliación automática por webhook. Los pagos pendientes requieren verificación manual por external_reference antes de repetir el cobro. La clave de idempotencia identifica un intento, no une solicitudes independientes. Un pago aprobado no confirma la disponibilidad.

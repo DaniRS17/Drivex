@@ -1,0 +1,142 @@
+.dx-payment {
+  scroll-margin-top: 84px;
+}
+.dx-notice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #e5c997;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.dx-notice svg {
+  flex-shrink: 0;
+}
+.dx-card,
+.dx-result {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin: 20px auto;
+  padding: clamp(16px, 4vw, 27px);
+  border: 1px solid #c9a96e77;
+  border-radius: 20px;
+  background:
+    radial-gradient(ellipse at 100% 5%, #98805277, transparent 58%),
+    linear-gradient(125deg, #292720, #11100f 50%, #413727);
+  color: #f9e2b7;
+}
+.dx-card {
+  display: grid;
+  gap: 17px;
+  max-width: 430px;
+  box-shadow: 0 10px 30px #0004;
+}
+.dx-card > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.dx-card small {
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 58%;
+  text-transform: uppercase;
+  color: #eadfcb;
+}
+.dx-card span {
+  font: 500 clamp(15px, 4.3vw, 24px) monospace;
+  letter-spacing: 0.025em;
+  white-space: nowrap;
+}
+.dx-card:after,
+.dx-result:after {
+  content: "";
+  position: absolute;
+  inset: -40%;
+  background: linear-gradient(
+    115deg,
+    transparent 40%,
+    #ffe5aa33,
+    transparent 60%
+  );
+  pointer-events: none;
+  animation: dx-sweep 1.5s both;
+}
+.dx-result {
+  text-align: center;
+  overflow-wrap: anywhere;
+  background:
+    radial-gradient(circle at 50% 22%, #a17d304f, transparent 53%), #151410;
+}
+.dx-result svg {
+  width: 134px;
+  margin: 10px auto;
+  fill: none;
+  stroke: #f7d48e;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 12px #fbd78488);
+  transform-origin: center;
+  animation: dx-rise 0.65s both;
+}
+.dx-result svg > * {
+  stroke-dasharray: 1;
+  animation: dx-draw 0.7s ease-out both;
+}
+.dx-result svg path {
+  animation-delay: 0.48s;
+  stroke-width: 7;
+}
+.dx-result h3 {
+  font-size: clamp(24px, 4vw, 32px);
+  animation: dx-rise 0.55s 0.62s both;
+}
+.dx-result strong {
+  display: block;
+  font-size: 24px;
+  margin-top: 10px;
+}
+.dx-payment [role="alert"] {
+  color: #ffbc9f;
+}
+@keyframes dx-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes dx-sweep {
+  from {
+    transform: translateX(-90%);
+  }
+  to {
+    transform: translateX(90%);
+  }
+}
+@keyframes dx-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.84);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dx-payment *,
+  .dx-payment *:after {
+    animation: none !important;
+  }
+  .dx-card:after,
+  .dx-result:after {
+    display: none;
+  }
+}
