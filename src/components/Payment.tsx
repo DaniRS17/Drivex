@@ -197,8 +197,9 @@ export function Payment({
                   <circle cx="60" cy="60" r="48" pathLength="1" />
                   <path d="M36 61 L53 78 L85 43" pathLength="1" />
                 </svg>
-                <h3>{real ? "Pago exitoso" : "Simulación completada"}</h3>
+                <h3>{real ? "Pago Exitoso" : "Proceso completado"}</h3>
                 <strong>{amount}</strong>
+                {!real && <p>No se realizó ningún cargo.</p>}
                 {real && (
                   <p>
                     Guarda tu número de operación. La agencia debe confirmar la
@@ -224,7 +225,7 @@ export function Payment({
         ) : demo && processing ? (
           <div role="status" className="dx-wait">
             <div className="dx-ring">DX</div>
-            <h3>Procesando pago…</h3>
+            <h3>Procesando…</h3>
             <div className="dx-line" />
           </div>
         ) : (
@@ -234,7 +235,7 @@ export function Payment({
                 <LockKeyhole size={18} />
                 {real
                   ? "Mercado Pago · Solo alquiler. La disponibilidad se confirma por separado."
-                  : "Mercado Pago · Entorno de pruebas"}
+                  : "Mercado Pago · No se realizarán cargos"}
               </div>
             )}
             {processing && (
@@ -392,7 +393,7 @@ export function Payment({
               </label>
               {demo && (
                 <button className="gold" disabled={processing}>
-                  <LockKeyhole size={17} /> Simular pago · {amount}
+                  <LockKeyhole size={17} /> Continuar · {amount}
                 </button>
               )}
             </form>
